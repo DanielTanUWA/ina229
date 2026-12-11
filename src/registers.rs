@@ -79,6 +79,22 @@ pub fn decode_i20(data: &[u8]) -> i32 {
     BigEndian::read_i24(data) >> 4
 }
 
+pub fn decode_i16_as_i32(data: &[u8]) -> i32 {
+    i32::from(decode_i16(data))
+}
+
+pub fn decode_u16_as_u32(data: &[u8]) -> u32 {
+    u32::from(decode_u16(data))
+}
+
+pub fn decode_i12(data: &[u8]) -> i16 {
+    BigEndian::read_i16(data) >> 4
+}
+
+pub fn encode_i12(value: i16, data: &mut [u8]) {
+    BigEndian::write_u16(data, (value as u16) << 4);
+}
+
 macro_rules! readable_register {
     ($name:ident, $address:expr, $frame_len:expr, $value:ty, $decode:path) => {
         pub enum $name {}

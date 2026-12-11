@@ -165,7 +165,7 @@ bitflags! {
     }
 }
 
-/// The SPI mode for the INA229.
+/// The SPI mode for the INA229 and INA239.
 pub const MODE: Mode = MODE_1;
 
 /// Error type for INA commands.
@@ -200,13 +200,13 @@ impl<SPIError> core::error::Error for Error<SPIError> where SPIError: Debug + Di
 #[allow(missing_docs)]
 pub trait InaVariant {
     // Alert threshold conversion constants
-    const BUS_THRESHOLD_MV_PER_LSB: f64 = 3.125; // From Datasheet (Tab. 7-19, 7-20)
-    const SHUNT_THRESHOLD_UV_PER_LSB_MODE_0: f64 = 5.0; // From Datasheet (Tab. 7-17, 7-18)
-    const SHUNT_THRESHOLD_UV_PER_LSB_MODE_1: f64 = 1.25; // From Datasheet (Tab. 7-17, 7-18)
-    const POWER_THRESHOLD_SCALING_FACTOR: f64 = 256.0; // From Datasheet (Tab. 7-22)
+    const BUS_THRESHOLD_MV_PER_LSB: f64 = 3.125; // From Datasheet (INA229 Tab. 7-19, 7-20; INA239 Tab. 7-16, 7-17)
+    const SHUNT_THRESHOLD_UV_PER_LSB_MODE_0: f64 = 5.0; // From Datasheet (INA229 Tab. 7-17, 7-18; INA239 Tab. 7-14, 7-15)
+    const SHUNT_THRESHOLD_UV_PER_LSB_MODE_1: f64 = 1.25; // From Datasheet (INA229 Tab. 7-17, 7-18; INA239 Tab. 7-14, 7-15)
+    const POWER_THRESHOLD_SCALING_FACTOR: f64 = 256.0; // From Datasheet (INA229 Tab. 7-22; INA239 Tab. 7-19)
 
     // Register maximum raw values
-    const BUS_THRESHOLD_MAX_RAW: u16 = 0x7FFF; // From Datasheet (Tab. 7-19, 7-20), bit-15 reserved
+    const BUS_THRESHOLD_MAX_RAW: u16 = 0x7FFF; // From Datasheet (INA229 Tab. 7-19, 7-20; INA239 Tab. 7-16, 7-17), bit-15 reserved
     const SHUNT_CALIBRATION_MAX_RAW: u16 = 0x7FFF; // From Datasheet (Tab. 7-7), bit-15 reserved
 
     // Conversion constants
@@ -379,7 +379,7 @@ impl<V: InaVariant> State<V> {
 #[cfg(test)]
 mod tests {
     use super::{calculate_calibration_value, calculate_current_lsb, Configuration};
-    use crate::Ina229Variant;
+    use crate::{Ina229Variant, Ina239Variant};
     use approx::assert_relative_eq;
 
     #[test]
@@ -391,6 +391,22 @@ mod tests {
     #[test]
     fn calculate_calibration_value_ina229_works() {
         let (_, value) = calculate_calibration_value::<Ina229Variant>(
+            Configuration::from_bits_truncate(0),
+            0.0162,
+            10.0,
+        );
+        assert_eq!(value, 4050);
+    }
+
+    #[test]
+    fn calculate_current_lsb_ina239_works() {
+        let lsb = calculate_current_lsb::<Ina239Variant>(10.0); // 10 Amps
+        assert_relative_eq!(lsb, 0.0003051758, max_relative = 0.00001);
+    }
+
+    #[test]
+    fn calculate_calibration_value_ina239_works() {
+        let (_, value) = calculate_calibration_value::<Ina239Variant>(
             Configuration::from_bits_truncate(0),
             0.0162,
             10.0,
