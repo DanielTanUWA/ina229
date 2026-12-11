@@ -24,20 +24,20 @@
 //!   - Power over-limit: [`set_power_overlimit_threshold_watts()`]
 //! - Read the manufacturer and device ID. See [`manufacturer_id()`].
 //!
-//! [`calibrate()`]: INA229::calibrate
-//! [`shunt_voltage_nanovolts()`]: INA229::shunt_voltage_nanovolts
-//! [`bus_voltage_microvolts()`]: INA229::bus_voltage_microvolts
-//! [`current_amps()`]: INA229::current_amps
-//! [`power_watts()`]: INA229::power_watts
-//! [`temperature_millidegrees_celsius()`]: INA229::temperature_millidegrees_celsius
-//! [`set_alert_configuration()`]: INA229::set_alert_configuration
-//! [`set_shunt_overvoltage_threshold_microvolts()`]: INA229::set_shunt_overvoltage_threshold_microvolts
-//! [`set_shunt_undervoltage_threshold_microvolts()`]: INA229::set_shunt_undervoltage_threshold_microvolts
-//! [`set_bus_overvoltage_threshold_millivolts()`]: INA229::set_bus_overvoltage_threshold_millivolts
-//! [`set_bus_undervoltage_threshold_millivolts()`]: INA229::set_bus_undervoltage_threshold_millivolts
-//! [`set_temperature_overlimit_threshold_millidegrees_celsius()`]: INA229::set_temperature_overlimit_threshold_millidegrees_celsius
-//! [`set_power_overlimit_threshold_watts()`]: INA229::set_power_overlimit_threshold_watts
-//! [`manufacturer_id()`]: INA229::manufacturer_id
+//! [`calibrate()`]: INA::calibrate
+//! [`shunt_voltage_nanovolts()`]: INA::shunt_voltage_nanovolts
+//! [`bus_voltage_microvolts()`]: INA::bus_voltage_microvolts
+//! [`current_amps()`]: INA::current_amps
+//! [`power_watts()`]: INA::power_watts
+//! [`temperature_millidegrees_celsius()`]: INA::temperature_millidegrees_celsius
+//! [`set_alert_configuration()`]: INA::set_alert_configuration
+//! [`set_shunt_overvoltage_threshold_microvolts()`]: INA::set_shunt_overvoltage_threshold_microvolts
+//! [`set_shunt_undervoltage_threshold_microvolts()`]: INA::set_shunt_undervoltage_threshold_microvolts
+//! [`set_bus_overvoltage_threshold_millivolts()`]: INA::set_bus_overvoltage_threshold_millivolts
+//! [`set_bus_undervoltage_threshold_millivolts()`]: INA::set_bus_undervoltage_threshold_millivolts
+//! [`set_temperature_overlimit_threshold_millidegrees_celsius()`]: INA::set_temperature_overlimit_threshold_millidegrees_celsius
+//! [`set_power_overlimit_threshold_watts()`]: INA::set_power_overlimit_threshold_watts
+//! [`manufacturer_id()`]: INA::manufacturer_id
 //!
 //! ## The device
 //!
@@ -52,9 +52,22 @@
 #![warn(unsafe_code, missing_docs)]
 #![no_std]
 
+#[macro_use]
+mod registers;
+mod blocking;
+mod ina;
+
+#[cfg(feature = "async")]
+mod asynchronous;
+
 pub mod ina229;
 
-pub use ina229::{Configuration, DiagAlert, Error, INA229, MODE};
+pub use blocking::INA;
+pub use ina::{Configuration, DiagAlert, Error, InaVariant, MODE};
+pub use ina229::{Ina229Registers, Ina229Variant, INA229};
+pub use registers::InaRegisters;
 
+#[cfg(feature = "async")]
+pub use asynchronous::INAAsync;
 #[cfg(feature = "async")]
 pub use ina229::INA229Async;
